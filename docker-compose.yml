@@ -1,0 +1,26 @@
+services:
+  task-management-db:
+    image: mysql:8.4
+    container_name: task_management_mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: rootsecret
+      MYSQL_DATABASE: task_management
+      MYSQL_USER: task_user
+      MYSQL_PASSWORD: secret
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      # Mount .sql files directly (not in subfolders) with 01/02 prefixes to control order:
+      - ./database/schema/schema.sql:/docker-entrypoint-initdb.d/01_schema.sql
+      - ./database/seed/seed.sql:/docker-entrypoint-initdb.d/02_seed.sql
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-prootsecret"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  mysql_data:
